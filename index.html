@@ -1089,6 +1089,57 @@
   @media(prefers-reduced-motion:reduce){
     .welcome-frame::after,.welcome-cat,.welcome-bunting{animation:none!important}
   }
+
+  /* Музыкальная кнопка и короткое подмигивание маскота на заставке. */
+  .welcome-frame>.welcome-audio-controls{
+    position:absolute;top:18px;right:28px;z-index:6;
+    display:flex;align-items:center;gap:9px;
+  }
+  .welcome-frame .sound-toggle-home,
+  .welcome-frame .music-toggle-home{
+    position:static;min-height:42px;padding:8px 13px;font-size:13px;
+    box-shadow:3px 3px 0 rgba(74,45,90,.18);
+  }
+  .music-toggle{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:42px;padding:8px 14px;border:2px solid #4a2d5a;border-radius:999px;
+    color:#fff;background:linear-gradient(100deg,#623b91,#d64d86);
+    font:900 13px/1.1 "Trebuchet MS","Segoe UI",sans-serif;
+    cursor:pointer;white-space:nowrap;box-shadow:3px 3px 0 rgba(74,45,90,.2);
+  }
+  .music-toggle:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .music-toggle.is-playing{background:linear-gradient(100deg,#208e80,#3e82c5)}
+  .music-toggle-icon{font-size:20px;line-height:1}
+  .welcome-title{
+    font-size:clamp(62px,6.2vw,100px)!important;
+    line-height:.94;
+    max-width:1100px;
+    margin-inline:auto;
+  }
+  .welcome-title>span:first-child{white-space:nowrap}
+  .welcome-title .welcome-name{font-size:1.13em;margin-top:3px}
+  .welcome-cat{transform-origin:50% 70%}
+  @keyframes welcomeCatBlinkNudge{
+    0%,100%{transform:translateY(0) scaleY(1)}
+    48%{transform:translateY(-2px) scaleY(1)}
+    50%{transform:translateY(1px) scaleY(.985)}
+    54%{transform:translateY(0) scaleY(1)}
+  }
+  .welcome-cat.is-winking{animation:welcomeCatBlinkNudge .22s ease-out}
+  @media(max-width:1100px){
+    .welcome-frame>.welcome-audio-controls{right:18px;top:12px;gap:6px}
+    .welcome-frame .sound-toggle-home,.welcome-frame .music-toggle-home{min-height:36px;padding:6px 9px;font-size:11px}
+    .music-toggle-icon{font-size:17px}
+  }
+  @media(max-width:700px){
+    .welcome-frame>.welcome-audio-controls{top:8px;right:8px;left:auto;gap:5px}
+    .welcome-frame .sound-toggle-home,.welcome-frame .music-toggle-home{min-height:32px;padding:5px 7px;font-size:9px}
+    .welcome-title{font-size:clamp(36px,8.5vw,58px)!important}
+    .welcome-title>span:first-child{white-space:normal}
+    .music-toggle-icon{font-size:14px}
+  }
+  @media(prefers-reduced-motion:reduce){.welcome-cat.is-winking{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1104,9 +1155,14 @@
     <svg class="welcome-paw br"><use href="#pawsym"/></svg>
 
     <svg class="welcome-bunting" id="welcomeBunting" viewBox="0 0 1000 70" aria-hidden="true"></svg>
-    <button class="sound-toggle sound-toggle-home" type="button" data-sound-toggle aria-pressed="true" aria-label="Выключить игровые звуки">
-      <span class="sound-toggle-icon" aria-hidden="true">♫</span><span data-sound-label>Звук включён</span>
-    </button>
+    <div class="welcome-audio-controls">
+      <button class="sound-toggle sound-toggle-home" type="button" data-sound-toggle aria-pressed="true" aria-label="Выключить игровые звуки">
+        <span class="sound-toggle-icon" aria-hidden="true">♫</span><span data-sound-label>Звуковые эффекты</span>
+      </button>
+      <button class="music-toggle music-toggle-home" id="birthdayMusicToggle" type="button" aria-pressed="false">
+        <span class="music-toggle-icon" aria-hidden="true">♪</span><span id="birthdayMusicLabel">Включить 8-bit музыку</span>
+      </button>
+    </div>
 
     <header class="welcome-hero">
       <div class="welcome-copy">
@@ -1378,6 +1434,156 @@ function birthdayTone(ctx, frequency, duration, delay = 0, wave = 'sine', volume
   oscillator.stop(start + duration + 0.025);
 }
 
+
+/* ---------- оригинальная 8-битная музыка заставки ---------- */
+// Авторская мелодия в мажорной тональности: праздничный chiptune с энергией игровых аниме-опенингов.
+// Это не кавер и не цитата мелодии из существующих песен.
+let birthdayMusicContext = null;
+let birthdayMusicMaster = null;
+let birthdayMusicTimer = null;
+let birthdayMusicWanted = false;
+let birthdayMusicStep = 0;
+let birthdayMusicNextTime = 0;
+
+const BIRTHDAY_MUSIC_BPM = 148;
+const BIRTHDAY_MUSIC_STEP = 60 / BIRTHDAY_MUSIC_BPM / 2;
+const BIRTHDAY_MUSIC_MELODY = [
+  74,78,81,78,79,81,86,81,
+  83,81,78,74,76,78,81,76,
+  79,83,86,83,81,78,76,78,
+  81,86,88,86,83,81,78,81,
+  74,78,81,83,86,83,81,78,
+  79,83,86,88,86,83,81,79,
+  76,79,83,81,79,76,74,76,
+  78,81,86,83,81,78,74,null
+];
+const BIRTHDAY_MUSIC_ROOTS = [50,45,43,47,50,45,43,50];
+const BIRTHDAY_MUSIC_ARPEGGIO = [12,19,24,19,12,19,24,19];
+
+function birthdayMidiFrequency(note){
+  return 440 * Math.pow(2, (note - 69) / 12);
+}
+
+function getBirthdayMusicContext(){
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+  try {
+    if (!birthdayMusicContext) {
+      birthdayMusicContext = new AudioContextClass();
+      birthdayMusicMaster = birthdayMusicContext.createGain();
+      birthdayMusicMaster.gain.value = 0;
+      birthdayMusicMaster.connect(birthdayMusicContext.destination);
+    }
+    if (birthdayMusicContext.state === 'suspended') birthdayMusicContext.resume().catch(() => {});
+    return birthdayMusicContext;
+  } catch (error) {
+    return null;
+  }
+}
+
+function birthdayMusicNote(note, time, duration, wave, volume, slideToHz = null){
+  const ctx = birthdayMusicContext;
+  if (!ctx || !birthdayMusicMaster) return;
+  const oscillator = ctx.createOscillator();
+  const envelope = ctx.createGain();
+  oscillator.type = wave;
+  const frequency = birthdayMidiFrequency(note);
+  oscillator.frequency.setValueAtTime(frequency, time);
+  if (slideToHz) oscillator.frequency.exponentialRampToValueAtTime(slideToHz, time + duration);
+  envelope.gain.setValueAtTime(0.0001, time);
+  envelope.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), time + .009);
+  envelope.gain.setValueAtTime(Math.max(.0002, volume), time + Math.max(.02, duration * .55));
+  envelope.gain.exponentialRampToValueAtTime(.0001, time + duration);
+  oscillator.connect(envelope);
+  envelope.connect(birthdayMusicMaster);
+  oscillator.start(time);
+  oscillator.stop(time + duration + .025);
+}
+
+function scheduleBirthdayMusicStep(step, time){
+  const bar = Math.floor(step / 8);
+  const position = step % 8;
+  const lead = BIRTHDAY_MUSIC_MELODY[step];
+
+  if (lead !== null) {
+    birthdayMusicNote(lead, time, BIRTHDAY_MUSIC_STEP * .82, 'square', .19);
+  }
+  if (position === 0 || position === 4) {
+    const root = BIRTHDAY_MUSIC_ROOTS[bar];
+    birthdayMusicNote(root - 12, time, BIRTHDAY_MUSIC_STEP * 1.8, 'triangle', .17);
+    // Короткий синтезированный удар вместо стороннего аудиосэмпла.
+    birthdayMusicNote(31, time, .105, 'sine', .16, 48);
+  }
+  if (position === 2 || position === 6) {
+    const root = BIRTHDAY_MUSIC_ROOTS[bar];
+    birthdayMusicNote(root - 5, time, BIRTHDAY_MUSIC_STEP * 1.45, 'triangle', .095);
+    birthdayMusicNote(47, time, .075, 'sine', .075, 35);
+  }
+  if (position % 2 === 1) {
+    const root = BIRTHDAY_MUSIC_ROOTS[bar];
+    const interval = BIRTHDAY_MUSIC_ARPEGGIO[position];
+    birthdayMusicNote(root + interval, time, BIRTHDAY_MUSIC_STEP * .72, 'triangle', .075);
+  }
+}
+
+function scheduleBirthdayMusic(){
+  if (!birthdayMusicWanted || !birthdayMusicContext || !birthdayMusicMaster) return;
+  const ctx = birthdayMusicContext;
+  const horizon = ctx.currentTime + .18;
+  while (birthdayMusicNextTime < horizon) {
+    scheduleBirthdayMusicStep(birthdayMusicStep, birthdayMusicNextTime);
+    birthdayMusicStep = (birthdayMusicStep + 1) % BIRTHDAY_MUSIC_MELODY.length;
+    birthdayMusicNextTime += BIRTHDAY_MUSIC_STEP;
+  }
+}
+
+function startBirthdayMusic(){
+  if (!birthdayMusicWanted) return;
+  const ctx = getBirthdayMusicContext();
+  if (!ctx || !birthdayMusicMaster) {
+    const label = document.getElementById('birthdayMusicLabel');
+    if (label) label.textContent = 'Музыка недоступна';
+    return;
+  }
+  if (birthdayMusicTimer) return;
+  birthdayMusicMaster.gain.cancelScheduledValues(ctx.currentTime);
+  birthdayMusicMaster.gain.setTargetAtTime(.72, ctx.currentTime, .08);
+  birthdayMusicStep = 0;
+  birthdayMusicNextTime = ctx.currentTime + .1;
+  scheduleBirthdayMusic();
+  birthdayMusicTimer = setInterval(scheduleBirthdayMusic, 30);
+  playBirthdayMusicUiState();
+}
+
+function pauseBirthdayMusic(){
+  if (birthdayMusicTimer) {
+    clearInterval(birthdayMusicTimer);
+    birthdayMusicTimer = null;
+  }
+  if (birthdayMusicContext && birthdayMusicMaster) {
+    const now = birthdayMusicContext.currentTime;
+    birthdayMusicMaster.gain.cancelScheduledValues(now);
+    birthdayMusicMaster.gain.setTargetAtTime(0, now, .035);
+  }
+}
+
+function playBirthdayMusicUiState(){
+  const button = document.getElementById('birthdayMusicToggle');
+  const label = document.getElementById('birthdayMusicLabel');
+  if (!button || !label) return;
+  const active = birthdayMusicWanted && !!birthdayMusicTimer;
+  button.classList.toggle('is-playing', active);
+  button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  label.textContent = active ? 'Выключить музыку' : 'Включить 8-bit музыку';
+}
+
+document.getElementById('birthdayMusicToggle').addEventListener('click', () => {
+  birthdayMusicWanted = !birthdayMusicWanted;
+  if (birthdayMusicWanted) startBirthdayMusic();
+  else pauseBirthdayMusic();
+  playBirthdayMusicUiState();
+});
+
 function playBirthdaySound(kind){
   const ctx = getBirthdayAudio();
   if (!ctx) return;
@@ -1495,7 +1701,7 @@ function catSVG(happy){
   const id = ++svgId, sw = 7;
   const eye = sx => {
     const ex = sx*62, ey = -6;
-    if (happy) return `<path d="M${ex-30} ${ey-4} Q${ex} ${ey+46} ${ex+30} ${ey-4}" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/>`;
+    if (happy === true || (happy === 'wink' && sx === 1)) return `<path d="M${ex-30} ${ey-4} Q${ex} ${ey+46} ${ex+30} ${ey-4}" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/>`;
     return `<ellipse cx="${ex}" cy="${ey}" rx="31" ry="41" fill="#000"/>
       <circle cx="${ex-sx*3+9}" cy="${ey+17}" r="12.5" fill="#fff"/><circle cx="${ex-sx*3-10}" cy="${ey-17}" r="6" fill="#fff"/><circle cx="${ex+sx*12}" cy="${ey-8}" r="3" fill="#fff"/>
       <path d="M${ex+33} ${ey+20} Q${ex} ${ey+68} ${ex-33} ${ey+20}" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/>
@@ -1751,7 +1957,24 @@ document.getElementById('btnReset').onclick = resetAll;
 document.getElementById('btnShuffle').onclick = shuffleBoard;
 
 document.getElementById('mascot').innerHTML = catSVG(false);
-document.getElementById('welcomeCat').innerHTML = catSVG(true);
+const welcomeCatElement = document.getElementById('welcomeCat');
+welcomeCatElement.innerHTML = catSVG(false);
+
+function scheduleWelcomeCatWink(){
+  const delay = 3200 + Math.random() * 2600;
+  setTimeout(() => {
+    const homeVisible = !document.body.classList.contains('game-open') &&
+      !document.body.classList.contains('facts-open');
+    if (homeVisible) {
+      welcomeCatElement.innerHTML = catSVG('wink');
+      setTimeout(() => {
+        welcomeCatElement.innerHTML = catSVG(false);
+      }, 190);
+    }
+    scheduleWelcomeCatWink();
+  }, delay);
+}
+scheduleWelcomeCatWink();
 const gameBunting = document.getElementById('bunting');
 document.getElementById('welcomeBunting').innerHTML = gameBunting.innerHTML.replace(/bh/g, 'bh-welcome');
 document.getElementById('factsBunting').innerHTML = gameBunting.innerHTML.replace(/bh/g, 'bh-facts');
@@ -1760,6 +1983,7 @@ document.getElementById('factsBunting').innerHTML = gameBunting.innerHTML.replac
 const welcomeScreen = document.getElementById('welcomeScreen');
 const photoGamePage = document.getElementById('photoGamePage');
 function openPhotoGame(){
+  pauseBirthdayMusic();
   document.body.classList.remove('facts-open');
   document.body.classList.add('game-open');
   welcomeScreen.setAttribute('aria-hidden','true');
@@ -1777,6 +2001,7 @@ function returnToWelcome(){
   window.scrollTo(0, 0);
   document.getElementById('startPhotoGame').focus({ preventScroll:true });
   playBirthdaySound('tap');
+  if (birthdayMusicWanted) startBirthdayMusic();
 }
 document.getElementById('startPhotoGame').addEventListener('click', openPhotoGame);
 document.getElementById('backToWelcome').addEventListener('click', returnToWelcome);
@@ -1878,6 +2103,7 @@ function chooseFact(index){
 }
 
 function openFactsGame(){
+  pauseBirthdayMusic();
   document.body.classList.remove('game-open');
   document.body.classList.add('facts-open');
   welcomeScreen.setAttribute('aria-hidden','true');
