@@ -611,6 +611,7 @@
   .card.checked.bad .photo{border-color:#c62828}
   .card.checked.bad .slot{border:3px solid #c62828;background:#ffe4e4}
   .card.checked.bad .status{color:#a4161a}
+  #photoGamePage .hint.checked-summary{font-size:clamp(14px,1.05vw,17px);font-weight:900;padding:6px 13px;border-width:3px}
   .card.checked.ok .num{background:#16833c}
   .card.checked.bad .num{background:#c62828}
   .check-action{background:#000!important;color:#fff!important;box-shadow:4px 4px 0 #16833c;transform:translateY(-1px)}
@@ -997,7 +998,6 @@ function getBirthdayAudio(){
     return birthdayAudioContext;
   } catch (error) { return null; }
 }
-
 function birthdayTone(ctx, frequency, duration, delay = 0, wave = 'sine', volume = 0.10, endFrequency = null){
   const start = ctx.currentTime + delay;
   const oscillator = ctx.createOscillator();
@@ -1224,6 +1224,8 @@ function refresh(){
 function clearResults(){
   document.querySelectorAll('.card').forEach(c => { c.classList.remove('ok','bad','checked'); c.querySelector('.status').textContent = ''; });
   resultEl.classList.add('hidden');
+  const hint = document.querySelector('#photoGamePage .hint');
+  if (hint){ hint.textContent = 'Осторожно: на доске есть чужие фото!'; hint.classList.remove('checked-summary'); }
 }
 
 
@@ -1349,11 +1351,12 @@ function check(){
   });
   const perfect = good === total;
   const pct = good / total;
-  const msg = perfect ? 'Идеально! Ты знаешь всех лучше всех! 🎉' : (pct >= .7 ? 'Отлично! Почти всех угадал!' : (pct >= .4 ? 'Неплохо! Есть над чем подумать.' : 'Хорошая попытка! Попробуй ещё раз.'));
-  resultEl.innerHTML = `<div class="mini">${catSVG(perfect)}</div><div style="text-align:center"><div class="big">${good} / ${total}</div><div class="msg">${msg}</div>
-    <div class="msg" style="font-size:14px;opacity:.7">Нажми «Сброс», чтобы сыграть снова, или «Ответы», чтобы увидеть правильные имена.</div></div>`;
-  resultEl.classList.remove('hidden');
-  resultEl.scrollIntoView({ behavior:'smooth', block:'center' });
+  resultEl.classList.add('hidden');
+  const hint = document.querySelector('#photoGamePage .hint');
+  if (hint){
+    hint.textContent = perfect ? `${good} из ${total} — безупречно! 🎉` : `${good} из ${total} верно · Зелёное — правильно, красное — ошибка`;
+    hint.classList.add('checked-summary');
+  }
   playBirthdaySound(perfect ? 'welcome' : (pct >= .4 ? 'checkGood' : 'checkBad'));
   if (perfect) confetti();
 }
