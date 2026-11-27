@@ -1140,6 +1140,64 @@
   }
   @media(prefers-reduced-motion:reduce){.welcome-cat.is-winking{animation:none}}
 
+
+
+  /* На заставке звуковые настройки — небольшие круглые иконки. */
+  #welcomeScreen .welcome-frame>.welcome-audio-controls{
+    position:absolute;top:15px;right:22px;z-index:8;
+    display:flex;align-items:center;gap:7px;
+    width:auto;height:auto;flex:0 0 auto;
+  }
+  #welcomeScreen .welcome-frame .sound-toggle-home,
+  #welcomeScreen .welcome-frame .music-toggle-home{
+    position:static;display:grid;place-items:center;
+    width:34px;min-width:34px;height:34px;min-height:34px;
+    padding:0;border:1.5px solid #4a2d5a;border-radius:50%;
+    gap:0;font-size:0;line-height:1;
+    box-shadow:1px 2px 0 rgba(74,45,90,.16);
+  }
+  #welcomeScreen .welcome-frame .sound-toggle-home .sound-toggle-icon,
+  #welcomeScreen .welcome-frame .music-toggle-home .music-toggle-icon{
+    display:block;margin:0;font-size:17px;line-height:1;
+  }
+  #welcomeScreen .welcome-frame .sound-toggle-home [data-sound-label],
+  #welcomeScreen .welcome-frame .music-toggle-home #birthdayMusicLabel{display:none}
+  #welcomeScreen .welcome-frame .sound-toggle-home{background:#fff0c9;color:#593168}
+  #welcomeScreen .welcome-frame .music-toggle-home{background:linear-gradient(140deg,#e84c82,#8e59c8);color:#fff}
+  #welcomeScreen .welcome-frame .music-toggle-home.is-playing{background:linear-gradient(140deg,#208e80,#3e82c5)}
+  #welcomeScreen .welcome-frame .sound-toggle-home:hover,
+  #welcomeScreen .welcome-frame .music-toggle-home:hover{transform:translateY(-1px) scale(1.05);filter:brightness(1.04)}
+  @media(max-width:1100px){
+    #welcomeScreen .welcome-frame>.welcome-audio-controls{top:10px;right:13px;gap:5px}
+    #welcomeScreen .welcome-frame .sound-toggle-home,
+    #welcomeScreen .welcome-frame .music-toggle-home{width:30px;min-width:30px;height:30px;min-height:30px}
+    #welcomeScreen .welcome-frame .sound-toggle-home .sound-toggle-icon,
+    #welcomeScreen .welcome-frame .music-toggle-home .music-toggle-icon{font-size:15px}
+  }
+  @media(max-width:700px){
+    #welcomeScreen .welcome-frame>.welcome-audio-controls{top:7px;right:8px;gap:4px}
+    #welcomeScreen .welcome-frame .sound-toggle-home,
+    #welcomeScreen .welcome-frame .music-toggle-home{width:27px;min-width:27px;height:27px;min-height:27px}
+    #welcomeScreen .welcome-frame .sound-toggle-home .sound-toggle-icon,
+    #welcomeScreen .welcome-frame .music-toggle-home .music-toggle-icon{font-size:13px}
+  }
+
+  .welcome-title .birthday-letter{
+    display:inline-block;transform-origin:50% 85%;
+    animation:birthdayLetterBounce 4.8s ease-in-out infinite;
+    animation-delay:calc(var(--letter-index,0) * 42ms);
+    will-change:transform;
+  }
+  @keyframes birthdayLetterBounce{
+    0%,76%,100%{transform:translateY(0) rotate(0)}
+    78%{transform:translateY(-.13em) rotate(-4deg)}
+    81%{transform:translateY(0) rotate(2deg)}
+    84%{transform:translateY(-.07em) rotate(0)}
+    87%{transform:translateY(0) rotate(0)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .welcome-title .birthday-letter{animation:none!important;will-change:auto}
+  }
 </style>
 </head>
 <body>
@@ -1159,7 +1217,7 @@
       <button class="sound-toggle sound-toggle-home" type="button" data-sound-toggle aria-pressed="true" aria-label="Выключить игровые звуки">
         <span class="sound-toggle-icon" aria-hidden="true">♫</span><span data-sound-label>Звуковые эффекты</span>
       </button>
-      <button class="music-toggle music-toggle-home" id="birthdayMusicToggle" type="button" aria-pressed="false">
+      <button class="music-toggle music-toggle-home" id="birthdayMusicToggle" type="button" aria-pressed="false" aria-label="Включить фоновую 8-bit музыку" title="Включить фоновую музыку">
         <span class="music-toggle-icon" aria-hidden="true">♪</span><span id="birthdayMusicLabel">Включить 8-bit музыку</span>
       </button>
     </div>
@@ -1575,6 +1633,8 @@ function playBirthdayMusicUiState(){
   button.classList.toggle('is-playing', active);
   button.setAttribute('aria-pressed', active ? 'true' : 'false');
   label.textContent = active ? 'Выключить музыку' : 'Включить 8-bit музыку';
+  button.setAttribute('aria-label', active ? 'Выключить фоновую 8-bit музыку' : 'Включить фоновую 8-bit музыку');
+  button.title = active ? 'Выключить фоновую музыку' : 'Включить фоновую музыку';
 }
 
 document.getElementById('birthdayMusicToggle').addEventListener('click', () => {
@@ -1957,6 +2017,26 @@ document.getElementById('btnReset').onclick = resetAll;
 document.getElementById('btnShuffle').onclick = shuffleBoard;
 
 document.getElementById('mascot').innerHTML = catSVG(false);
+
+// Оборачиваем отдельные буквы поздравления, чтобы они подпрыгивали лёгкой волной.
+document.querySelectorAll('.welcome-title > span').forEach(line => {
+  if (line.dataset.lettersWrapped === 'true') return;
+  const text = line.textContent || '';
+  line.textContent = '';
+  let letterIndex = 0;
+  Array.from(text).forEach(character => {
+    if (/\s/.test(character)) {
+      line.appendChild(document.createTextNode(character));
+      return;
+    }
+    const letter = document.createElement('span');
+    letter.className = 'birthday-letter';
+    letter.style.setProperty('--letter-index', letterIndex++);
+    letter.textContent = character;
+    line.appendChild(letter);
+  });
+  line.dataset.lettersWrapped = 'true';
+});
 const welcomeCatElement = document.getElementById('welcomeCat');
 welcomeCatElement.innerHTML = catSVG(false);
 
