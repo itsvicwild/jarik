@@ -936,6 +936,159 @@
     .welcome-frame::after,.welcome-cat,.welcome-bunting{animation:none!important}
   }
 
+
+
+  /* Компактная праздничная заставка: два читаемых ряда, без гигантского заголовка. */
+  #welcomeScreen{
+    background:
+      radial-gradient(circle at 8% 12%,rgba(255,111,145,.18),transparent 25%),
+      radial-gradient(circle at 92% 18%,rgba(93,190,255,.18),transparent 27%),
+      radial-gradient(circle at 82% 88%,rgba(255,202,79,.18),transparent 26%),
+      linear-gradient(135deg,#fff3f6 0%,#fff9e7 48%,#eef8ff 100%);
+  }
+  .welcome-frame{
+    justify-content:flex-start;
+    gap:clamp(8px,1.25vh,14px);
+    padding:clamp(13px,1.6vh,19px) clamp(18px,2vw,30px);
+  }
+  .welcome-hero{
+    flex:0 0 auto;
+    width:min(100%,1180px);
+    gap:clamp(14px,2.5vw,34px);
+    padding:0;
+  }
+  .welcome-copy{flex:1 1 680px}
+  .welcome-title{
+    max-width:880px;
+    margin:0 auto;
+    font-size:clamp(44px,4.2vw,72px)!important;
+    line-height:.98;
+    letter-spacing:0;
+  }
+  .welcome-title>span:first-child{
+    display:block;
+    white-space:nowrap;
+    font-size:1em;
+  }
+  .welcome-title .welcome-name{
+    display:block;
+    margin-top:3px;
+    font-size:1.08em;
+    letter-spacing:1px;
+  }
+  .welcome-subtitle{
+    max-width:760px;
+    margin-top:10px;
+    font-size:clamp(16px,1.25vw,20px);
+    line-height:1.35;
+  }
+  .welcome-cat{width:clamp(118px,12vw,178px);max-width:178px}
+  .welcome-eyebrow{margin-bottom:7px;padding:6px 13px;font-size:12px}
+  .welcome-bunting{max-height:34px;width:min(78%,920px)}
+  .welcome-section-title{font-size:clamp(19px,1.5vw,24px);margin-bottom:10px}
+  .welcome-games{gap:clamp(12px,1.2vw,18px)}
+  .welcome-game{padding:clamp(13px,1.35vw,19px);gap:8px}
+  .welcome-game h3{font-size:clamp(23px,1.8vw,29px)}
+  .welcome-game p{font-size:clamp(15px,1.12vw,18px);line-height:1.32}
+  .welcome-game-action{min-height:48px;font-size:clamp(16px,1.15vw,19px)}
+  .party-dashboard{gap:8px}
+  .party-live-grid{gap:10px}
+  .party-live-card{padding:10px 14px}
+  .party-clock{font-size:clamp(38px,3.8vw,54px)}
+  .party-countdown{font-size:clamp(34px,3.2vw,48px)}
+  .party-ticker{min-height:48px;padding:8px 13px}
+  .ticker-track{animation-duration:46s}
+  .ticker-track span{font-size:clamp(16px,1.2vw,20px)}
+  .agenda-list{gap:7px}
+  .agenda-item{padding:7px 12px;gap:11px}
+  .agenda-time{min-height:34px;font-size:17px}
+  .agenda-copy strong{font-size:clamp(16px,1.28vw,20px)}
+  .agenda-copy span{font-size:12px}
+  .agenda-icon{width:36px;height:36px}
+  .agenda-icon-wide{width:66px}
+  .agenda-state{font-size:10px;padding:4px 7px}
+
+  /* Игры: убрать лишнюю декоративную шапку и отдать высоту самой игре. */
+  @media(min-width:1000px) and (min-height:650px){
+    #photoGamePage .bunting{display:none!important}
+    #photoGamePage .hero{
+      min-height:0;flex:0 0 auto;
+      padding:0 8px;gap:12px;
+    }
+    #photoGamePage .hero .txt{max-width:1000px}
+    #photoGamePage h1{font-size:clamp(34px,2.6vw,44px);line-height:1.02}
+    #photoGamePage .sub{font-size:clamp(15px,1.15vw,18px);margin-top:4px}
+    #photoGamePage .hint{margin-top:4px;padding:4px 10px;font-size:13px}
+    #photoGamePage #mascot{width:clamp(76px,7vw,100px)}
+    #photoGamePage .board{margin-top:4px}
+    
+    .facts-frame{
+      gap:5px;
+      padding:8px clamp(22px,2.4vw,34px);
+    }
+    .facts-topbar{min-height:30px;padding:0 36px}
+    .facts-back{min-height:36px;padding:5px 13px;font-size:15px}
+    .facts-top-label{font-size:12px}
+    .facts-top-mark{font-size:18px}
+    .facts-bunting{display:none}
+    .facts-heading{width:min(100%,1500px);align-items:center;gap:16px}
+    .facts-eyebrow{font-size:12px;margin:0 0 2px}
+    .facts-heading h1{font-size:clamp(31px,2.7vw,40px);line-height:1}
+    .facts-instruction{font-size:15px;margin-top:4px;line-height:1.2}
+    .facts-progress-box{width:190px;padding:7px 11px}
+    .facts-progress-box strong{font-size:23px}
+    .facts-progress-box small{font-size:10px}
+    .facts-chat-header{min-height:64px;padding:6px 17px}
+    .facts-avatar-header{width:48px;height:48px}
+    .facts-chat-person strong{font-size:22px}
+    .facts-chat-person span{font-size:12px}
+    .facts-chat-body{padding:8px 24px;gap:6px}
+    .facts-avatar-small{width:40px;height:40px}
+    .facts-sender{font-size:13px}
+    .facts-bubble{padding:8px 13px;font-size:19px;line-height:1.23}
+    .facts-message-time{font-size:10px}
+    .facts-choice-label{margin-left:50px;font-size:13px}
+    .facts-choice-label span:last-child{font-size:12px}
+    .facts-options{gap:5px;padding-left:72px}
+    .facts-option{
+      width:min(96%,1300px);
+      min-height:clamp(53px,6.1vh,66px);
+      padding:7px 13px;gap:11px;
+      font-size:clamp(18px,1.5vw,23px);line-height:1.19;
+    }
+    .facts-option-number{width:34px;height:34px;font-size:16px}
+    .facts-option-send{font-size:22px}
+    .facts-option-state{font-size:11px}
+    .facts-footer{gap:8px}
+    .facts-key-hint{font-size:12px}
+    .facts-key-hint kbd{min-width:23px;height:23px;font-size:11px}
+    .facts-next{min-width:245px;min-height:44px;padding:8px 16px;font-size:16px}
+  }
+  @media(min-width:1000px) and (max-height:820px){
+    .facts-frame{gap:4px;padding:6px 24px}
+    .facts-topbar{min-height:26px}
+    .facts-chat-header{min-height:58px}
+    .facts-chat-body{padding:6px 22px;gap:5px}
+    .facts-avatar-small{width:36px;height:36px}
+    .facts-bubble{padding:7px 12px;font-size:18px}
+    .facts-options{gap:4px}
+    .facts-option{min-height:52px;padding:6px 12px;font-size:clamp(18px,1.45vw,22px)}
+    .facts-option-number{width:32px;height:32px}
+    .facts-footer{gap:5px}
+    .facts-next{min-height:40px;padding:7px 14px}
+  }
+  @media(max-width:700px){
+    .welcome-frame{gap:10px;padding:14px 12px}
+    .welcome-hero{gap:5px}
+    .welcome-title{font-size:clamp(31px,8.4vw,46px)!important}
+    .welcome-title>span:first-child{white-space:nowrap}
+    .welcome-cat{width:clamp(100px,25vw,145px)}
+    .party-ticker{min-height:40px}
+    .ticker-track span{font-size:13px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .welcome-frame::after,.welcome-cat,.welcome-bunting{animation:none!important}
+  }
 </style>
 </head>
 <body>
@@ -1324,7 +1477,7 @@ const FACT_PARTICIPANTS = [
   },
   {
     name: 'Ярик',
-    correctFact: 2, // Правдивый вариант для Ярика — сообщение № 2.
+    selectionLimit: 2, // Для Ярика гости выбирают два сообщения из пяти.
     facts: [
       'В начальной школе у меня чуть не вышли тройки по математике и русскому языку.',
       'Я всегда выступал за ЛГБТ-парады.',
@@ -1643,7 +1796,9 @@ const factsNext = document.getElementById('factsNext');
 const factsCounter = document.getElementById('factsCounter');
 const factsProgressFill = document.getElementById('factsProgressFill');
 let factsIndex = 0;
-const factsSelections = Array(FACT_PARTICIPANTS.length).fill(null);
+// Массив выбранных вариантов позволяет участникам выбирать один или несколько фактов.
+const factsSelections = FACT_PARTICIPANTS.map(() => []);
+const factsSubmitted = Array(FACT_PARTICIPANTS.length).fill(false);
 
 function factAvatarFor(name){
   const photo = PHOTOS.find(item => item.answer === name && item.src);
@@ -1653,46 +1808,73 @@ function factAvatarFor(name){
 function renderFactsParticipant(){
   const person = FACT_PARTICIPANTS[factsIndex];
   const avatar = factAvatarFor(person.name);
+  const isMulti = (person.selectionLimit || 1) > 1;
+  const limit = person.selectionLimit || 1;
+  const selected = factsSelections[factsIndex];
+  const submitted = factsSubmitted[factsIndex];
+
   [factsHeaderAvatar, factsQuestionAvatar, factsReplyAvatar].forEach(img => {
     if (avatar) { img.src = avatar; img.style.visibility = 'visible'; }
     else { img.removeAttribute('src'); img.style.visibility = 'hidden'; }
-    img.alt = `Детское фото: ${person.name}`;
+    img.alt = 'Детское фото: ' + person.name;
   });
   factsHeaderName.textContent = person.name;
   factsQuestionSender.textContent = person.name;
   factsReplySender.textContent = person.name;
-  document.getElementById('factsQuestion').textContent = 'Привет! Как думаете, какой из фактов обо мне — правда?';
-  factsCounter.textContent = `${String(factsIndex + 1).padStart(2,'0')} / ${String(FACT_PARTICIPANTS.length).padStart(2,'0')}`;
-  factsProgressFill.style.width = `${((factsIndex + 1) / FACT_PARTICIPANTS.length) * 100}%`;
+  document.getElementById('factsQuestion').textContent = isMulti
+    ? 'Привет! Какие два факта обо мне, по-вашему, могут быть правдой?'
+    : 'Привет! Как думаете, какой из фактов обо мне — правда?';
+  document.querySelector('.facts-choice-label span:last-child').textContent = isMulti
+    ? 'Выберите два сообщения (' + selected.length + '/2)'
+    : 'Нажми на сообщение, чтобы отправить';
+  factsCounter.textContent = String(factsIndex + 1).padStart(2,'0') + ' / ' + String(FACT_PARTICIPANTS.length).padStart(2,'0');
+  factsProgressFill.style.width = (((factsIndex + 1) / FACT_PARTICIPANTS.length) * 100) + '%';
 
-  const selected = factsSelections[factsIndex];
-  factsOptions.classList.toggle('has-selection', selected !== null);
+  factsOptions.classList.toggle('has-selection', selected.length > 0);
+  factsOptions.classList.toggle('is-submitted', submitted);
   factsOptions.innerHTML = person.facts.map((fact, index) => {
-    const isSelected = selected === index;
-    const isMuted = selected !== null && !isSelected;
-    return `<button class="facts-option${isSelected ? ' is-selected' : ''}${isMuted ? ' is-muted' : ''}" type="button" data-fact-index="${index}" data-is-true="${person.correctFact === index + 1 ? 'true' : 'false'}" ${selected !== null ? 'disabled' : ''} aria-label="Отправить вариант ${index + 1}">
-      <span class="facts-option-number">${String(index + 1).padStart(2,'0')}</span>
-      <span class="facts-option-text">${fact}</span>
-      <span class="facts-option-send" aria-hidden="true">➤</span>
-      <span class="facts-option-state">Отправлено ✓✓</span>
-    </button>`;
+    const isSelected = selected.includes(index);
+    const isMuted = submitted && !isSelected;
+    const stateLabel = submitted ? 'Отправлено ✓✓' : 'Выбрано';
+    return '<button class="facts-option' + (isSelected ? ' is-selected' : '') + (isMuted ? ' is-muted' : '') +
+      '" type="button" data-fact-index="' + index + '" ' + (submitted ? 'disabled' : '') +
+      ' aria-label="Выбрать вариант ' + (index + 1) + '">' +
+      '<span class="facts-option-number">' + String(index + 1).padStart(2,'0') + '</span>' +
+      '<span class="facts-option-text">' + fact + '</span>' +
+      '<span class="facts-option-send" aria-hidden="true">➤</span>' +
+      '<span class="facts-option-state">' + stateLabel + '</span></button>';
   }).join('');
 
-  factsReply.classList.toggle('is-hidden', selected === null);
-  factsNext.disabled = selected === null;
-  factsNext.textContent = selected === null
-    ? 'Сначала выберите сообщение'
-    : (factsIndex === FACT_PARTICIPANTS.length - 1 ? 'Завершить игру' : 'Следующий гость →');
+  factsReply.classList.toggle('is-hidden', !submitted);
+  factsNext.disabled = submitted ? false : selected.length !== limit;
+  factsNext.textContent = submitted
+    ? (factsIndex === FACT_PARTICIPANTS.length - 1 ? 'Завершить игру' : 'Следующий гость →')
+    : (isMulti ? 'Отправить два сообщения' : 'Сначала выберите сообщение');
 }
 
 function chooseFact(index){
   const person = FACT_PARTICIPANTS[factsIndex];
-  if (factsSelections[factsIndex] !== null || index < 0 || index >= person.facts.length) return;
-  factsSelections[factsIndex] = index;
-  playBirthdaySound('send');
+  const limit = person.selectionLimit || 1;
+  const selected = factsSelections[factsIndex];
+  if (factsSubmitted[factsIndex] || index < 0 || index >= person.facts.length) return;
+
+  if (selected.includes(index)) {
+    selected.splice(selected.indexOf(index), 1);
+    playBirthdaySound('tap');
+  } else {
+    if (selected.length >= limit) {
+      playBirthdaySound('tap');
+      return;
+    }
+    selected.push(index);
+    playBirthdaySound('select');
+  }
+
+  if (limit === 1) {
+    factsSubmitted[factsIndex] = true;
+    playBirthdaySound('send');
+  }
   renderFactsParticipant();
-  const chatBody = factsOptions.parentElement;
-  chatBody.scrollTo({ top: chatBody.scrollHeight, behavior:'smooth' });
 }
 
 function openFactsGame(){
@@ -1702,7 +1884,8 @@ function openFactsGame(){
   photoGamePage.setAttribute('aria-hidden','true');
   factsGamePage.setAttribute('aria-hidden','false');
   factsIndex = 0;
-  factsSelections.fill(null);
+  factsSelections.forEach(selection => selection.splice(0, selection.length));
+  factsSubmitted.fill(false);
   playBirthdaySound('welcome');
   renderFactsParticipant();
   window.scrollTo(0,0);
@@ -1715,7 +1898,21 @@ function closeFactsGame(){
 }
 
 function nextFactsParticipant(){
-  if (factsSelections[factsIndex] === null) return;
+  const person = FACT_PARTICIPANTS[factsIndex];
+  const selected = factsSelections[factsIndex];
+  const limit = person.selectionLimit || 1;
+
+  // Для Ярика первая активация кнопки отправляет сразу два выбранных сообщения.
+  if (!factsSubmitted[factsIndex]) {
+    if (selected.length !== limit) return;
+    factsSubmitted[factsIndex] = true;
+    playBirthdaySound('send');
+    renderFactsParticipant();
+    const chatBody = factsOptions.parentElement;
+    chatBody.scrollTo({ top: chatBody.scrollHeight, behavior:'smooth' });
+    return;
+  }
+
   if (factsIndex >= FACT_PARTICIPANTS.length - 1) {
     closeFactsGame();
     return;
@@ -1736,7 +1933,11 @@ document.addEventListener('keydown', event => {
   if (!document.body.classList.contains('facts-open')) return;
   if (/^[1-5]$/.test(event.key)) {
     chooseFact(Number(event.key) - 1);
-  } else if (event.key === 'ArrowRight' && factsSelections[factsIndex] !== null) {
+  } else if (event.key === 'Enter' && !factsSubmitted[factsIndex] &&
+      factsSelections[factsIndex].length === (FACT_PARTICIPANTS[factsIndex].selectionLimit || 1)) {
+    event.preventDefault();
+    nextFactsParticipant();
+  } else if (event.key === 'ArrowRight' && factsSubmitted[factsIndex]) {
     event.preventDefault();
     nextFactsParticipant();
   } else if (event.key === 'Escape') {
